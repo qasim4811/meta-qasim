@@ -1,0 +1,15 @@
+Add modules_install target, needed by module.bbclass
+
+Upstream-Status: Pending
+
+diff --git a/Makefile b/Makefile
+index ee5821c..ceb15b6 100755
+--- a/Makefile
++++ b/Makefile
+@@ -16,3 +16,6 @@ edu_test: edu_test.c edu_ioctl.h
+ clean:
+ 	$(MAKE) -C $(KERNEL_SRC) M=$(CURDIR) ARCH=arm64 CROSS_COMPILE=$(CROSS) clean
+ 	rm -f edu_test
++
++modules_install:
++	$(MAKE) -C $(KERNEL_SRC) M=$(CURDIR) modules_install

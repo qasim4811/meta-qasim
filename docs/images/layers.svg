@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="322" viewBox="0 0 680 322" role="img"><title>The four layers in this build</title><style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#2C2C2A}
+.th{font-size:14px;font-weight:bold}
+.ts{font-size:12px}
+.arr{stroke:#73726c;stroke-width:1.2;fill:none}
+.box{fill:none;stroke:#73726c}
+.c-teal rect{fill:#E1F5EE;stroke:#0F6E56}.c-teal text{fill:#085041}
+.c-purple rect{fill:#EEEDFE;stroke:#534AB7}.c-purple text{fill:#3C3489}
+.c-coral rect{fill:#FAECE7;stroke:#993C1D}.c-coral text{fill:#712B13}
+.c-amber rect{fill:#FAEEDA;stroke:#854F0B}.c-amber text{fill:#633806}
+.c-green rect{fill:#EAF3DE;stroke:#3B6D11}.c-green text{fill:#27500A}
+.c-gray rect{fill:#F1EFE8;stroke:#5F5E5A}.c-gray text{fill:#444441}
+.c-board rect{fill:#2f5d3a;stroke:#1d3b25}.c-board text{fill:#ffffff}
+.mono{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace;font-size:11.5px}</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="680" height="322" fill="#ffffff"/>
+<text class="th" x="20" y="30" text-anchor="start">bblayers.conf lists the layers that BitBake reads</text>
+<g class="c-green"><rect x="20" y="46" width="440" height="54" rx="8"/><text class="th" x="36" y="69">meta-qasim (this repo)</text><text class="ts" x="36" y="88">my driver, test program, hello, qasim-image</text><text class="ts" x="446" y="69" text-anchor="end">priority 6</text></g>
+<g class="c-purple"><rect x="20" y="112" width="440" height="54" rx="8"/><text class="th" x="36" y="135">meta-poky</text><text class="ts" x="36" y="154">the distro "poky": init system, features, version</text><text class="ts" x="446" y="135" text-anchor="end">priority 5</text></g>
+<g class="c-gray"><rect x="20" y="178" width="440" height="54" rx="8"/><text class="th" x="36" y="201">meta-yocto-bsp</text><text class="ts" x="36" y="220">a few reference boards, not used for QEMU</text><text class="ts" x="446" y="201" text-anchor="end">priority 5</text></g>
+<g class="c-teal"><rect x="20" y="244" width="440" height="54" rx="8"/><text class="th" x="36" y="267">meta (OpenEmbedded-Core)</text><text class="ts" x="36" y="286">busybox, glibc, gcc, kernel, classes, qemuarm64</text><text class="ts" x="446" y="267" text-anchor="end">priority 5</text></g>
+<path d="M466 48 L476 48 L476 298 L466 298" class="arr"/><line x1="476" y1="172" x2="508" y2="172" class="arr" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="510" y="132" width="150" height="80" rx="8"/><text class="th" x="585.0" y="159.0" text-anchor="middle">BitBake</text><text class="ts" x="585.0" y="177.0" text-anchor="middle">reads all recipes,</text><text class="ts" x="585.0" y="195.0" text-anchor="middle">then runs the tasks</text></g>
+<line x1="585" y1="212" x2="585" y2="246" class="arr" marker-end="url(#arrow)"/>
+<g class="c-green"><rect x="510" y="248" width="150" height="52" rx="8"/><text class="th" x="585.0" y="270.0" text-anchor="middle">Image</text><text class="ts" x="585.0" y="288.0" text-anchor="middle">for qemuarm64</text></g>
+</svg>
