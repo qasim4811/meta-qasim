@@ -43,10 +43,57 @@ The driver was loaded at 5.7 s, before I logged in. I did not call `modprobe`.
 
 ![How udev loads the driver at boot](../images/driver_autoload.svg)
 
-- The PCI core reads the IDs from the config space and makes a string from them, the **modalias**.
-- `MODULE_DEVICE_TABLE` in the driver puts the matching string into `edu.ko`.
-- Yocto runs `depmod` when it makes the image. It writes the strings of all modules into `modules.alias`.
-- `udevd` gets the message from the kernel and calls `modprobe` with the modalias.
+There are two sides, the device and the driver. Both have the IDs `1234:11e8`, and both make a string from them. They do not know each other, only the strings are compared.
+
+### Side 1: the device, at boot
+
+The PCI core scans the bus and reads the IDs from the config space of every device:
+
+| Offset | Register | edu |
+|---|---|---|
+| `0x00` | Vendor ID | `0x1234` |
+| `0x02` | Device ID | `0x11e8` |
+
+It saves them in `struct pci_dev` and makes the **modalias** from them:
+
+```bash
+pci:v00001234d000011E8sv...
+```
+`v` is the vendor and `d` is the device. After that come subsystem IDs and class.
+
+### Side 2: the driver, at build time
+
+In the driver I say which devices it supports:
+
+```c
+static const struct pci_device_id edu_ids[] = {
+	{ PCI_DEVICE(0x1234, 0x11e8) },
+	{ }
+};
+MODULE_DEVICE_TABLE(pci, edu_ids);
+```
+
+1. When the module is compiled, the kernel build makes a string from this table and puts it into `edu.ko`.
+2. Yocto runs `depmod` when it makes the root filesystem. `depmod` opens every `.ko` file in `/lib/modules/6.18.59-yocto-standard/`, reads the strings, and writes them into one file, `modules.alias`:
+
+```bash
+alias pci:v00001234d000011E8sv*sd*bc*sc*i* edu
+```
+`*` means any value. In words: for a device with this string, load the module `edu`.
+
+`depmod` does **not** look for devices and it does not ask the PCI core. It runs on the VPS, where no edu device exists. It only reads the `.ko` files.
+
+### Both sides together
+
+1. The kernel sends a message with the modalias of the device (uevent).
+2. `udevd` gets it and calls `modprobe pci:v00001234d000011E8sv...`
+3. `modprobe` searches in `modules.alias`, finds `edu` and loads `edu.ko`.
+4. The driver registers itself at the PCI core (`module_pci_driver`).
+5. The PCI core compares the ID table of the driver with the devices it has found, and calls `probe()` for edu.
+
+So the IDs are compared two times: first as a string, to find the right **file**, and then with the ID table, to find the right **device** for the driver.
+
+In my log the kernel found edu at 2.5 s, but `udevd` started at 5.3 s. The first message was too early. When udev starts, the kernel is asked to send the messages for all devices again, so nothing is lost.
 
 You can compare both sides in the guest:
 
