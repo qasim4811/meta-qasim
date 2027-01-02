@@ -99,10 +99,38 @@ hello:
 ```
 One recipe gives several packages. Only the first one goes into the image, the others are for debugging and development.
 
+### Where is hello now
+
+`/usr/bin/hello` in the output is the path **on the target**, not on the VPS. On the VPS this file does not exist. This was confusing for me, because both machines have a `/usr/bin`.
+
+| Step | Where is `hello` |
+|---|---|
+| `do_compile` | VPS, work folder: `sources/hello` |
+| `do_install` | VPS, work folder: `image/usr/bin/hello` |
+| `do_package_write_rpm` | VPS, inside `tmp/deploy/rpm/cortexa57/hello-1.0-r0.cortexa57.rpm` |
+| `bitbake qasim-image` | VPS, inside the root filesystem `tmp/deploy/images/qemuarm64/qasim-image-qemuarm64.rootfs.ext4.zst` |
+| after boot | target: `/usr/bin/hello` |
+
+The `.rpm` file is not on the target, only its content. To look into the package on the VPS:
+
+```bash
+sudo apt install -y rpm2cpio cpio
+rpm2cpio tmp/deploy/rpm/cortexa57/hello-1.0-r0.cortexa57.rpm | cpio -t
+```
+
+### The work folder is empty
+
 I wanted to look into the work folder, but there was only `temp`. The reason is `rm_work`. To keep the folders of my own recipes I added this to `local.conf`:
 
 ```bash
 RM_WORK_EXCLUDE += "hello edu-mod edu-test"
+```
+
+Then build it again from the start. Without `cleansstate` BitBake takes the finished package from the cache, and the folders are not created:
+
+```bash
+bitbake -c cleansstate hello
+bitbake hello
 ```
 
 ---
