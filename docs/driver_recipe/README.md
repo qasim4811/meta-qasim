@@ -93,7 +93,29 @@ kernel-module-edu-6.18.59-yocto-standard
 
 - `edu.ko` is in the last one. The kernel version is in the name, because a module fits only to one kernel.
 - `edu-mod` only pulls it in. So in the image I write just `edu-mod`.
-- These packages are in `tmp/deploy/rpm/qemuarm64` and not in `cortexa57` like `hello`, because a module belongs to one machine.
+- These packages are in `tmp/deploy/rpm/qemuarm64` and not in `cortexa57` like `hello`. A module fits only to the kernel it was built for, and every machine has its own kernel. `hello` runs on every board with this CPU type.
+
+### Kernel, module and program
+
+The two folders only sort the packages on the VPS. For the image, Yocto takes packages from both and puts them into one root filesystem:
+
+```
+qasim-image (root filesystem)
+├── /usr/bin/hello
+├── /usr/bin/edu_test
+└── /lib/modules/6.18.59-yocto-standard/updates/edu.ko
+
+Image (separate file)
+└── the kernel itself
+```
+
+| | Where the file is | Where it runs |
+|---|---|---|
+| Kernel | `Image`, separate file | kernel |
+| `edu.ko` | root filesystem | kernel, after it is loaded |
+| `hello`, `edu_test` | root filesystem | user space |
+
+`edu.ko` is kernel code, but it is a file in the root filesystem. The kernel starts first without it, and later `modprobe` reads the file and loads it. So both must have the same version. Yocto takes care of this, because it builds the kernel and the module together.
 
 ---
 
