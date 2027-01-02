@@ -83,17 +83,46 @@ alias pci:v00001234d000011E8sv*sd*bc*sc*i* edu
 
 `depmod` does **not** look for devices and it does not ask the PCI core. It runs on the VPS, where no edu device exists. It only reads the `.ko` files.
 
-### Both sides together
+### Both sides together, step by step
 
-1. The kernel sends a message with the modalias of the device (uevent).
-2. `udevd` gets it and calls `modprobe pci:v00001234d000011E8sv...`
-3. `modprobe` searches in `modules.alias`, finds `edu` and loads `edu.ko`.
-4. The driver registers itself at the PCI core (`module_pci_driver`).
-5. The PCI core compares the ID table of the driver with the devices it has found, and calls `probe()` for edu.
+Steps 1 and 2 happen on the VPS when the image is built, all others at boot. The times are from my log above.
 
-So the IDs are compared two times: first as a string, to find the right **file**, and then with the ID table, to find the right **device** for the driver.
+| Step | Time | Who | What |
+|---|---|---|---|
+| 1 | build | compiler | makes `edu.ko` with the string `pci:v00001234d000011E8...` inside |
+| 2 | build | `depmod` | reads `edu.ko` and writes the string into `modules.alias` |
+| 3 | 2.5 s | PCI core | finds the device `1234:11e8`, there is no driver for it yet |
+| 4 | 5.3 s | `udevd` | starts and gets the message about this device |
+| 5 | | `udevd` | calls `modprobe` with the modalias |
+| 6 | | `modprobe` | searches in `modules.alias` and finds `edu` |
+| 7 | 5.7 s | `modprobe` | loads `edu.ko` into the kernel |
+| 8 | | driver | registers itself: "I support `1234:11e8`, my function is `edu_probe`" |
+| 9 | | PCI core | compares this with the device from step 3 and calls `edu_probe()` |
+| 10 | 5.8 s | `edu_probe()` | prints `edu v1.0, liveness 0xedcba987` |
 
-In my log the kernel found edu at 2.5 s, but `udevd` started at 5.3 s. The first message was too early. When udev starts, the kernel is asked to send the messages for all devices again, so nothing is lost.
+The message about the device comes first at 2.5 s, but udev is not running at this time. When udev starts, the kernel is asked to send the messages for all devices again, so nothing is lost.
+
+### Why does the driver register, if modprobe already found it?
+
+This was my question too. `modprobe` tells the kernel only "load this file". It does not say for which device. For the kernel it is just a module, it could also be a filesystem.
+
+So the driver must tell the PCI core two things, and this is what `module_pci_driver(edu_driver)` does:
+
+```c
+static struct pci_driver edu_driver = {
+	.name     = "edu",
+	.id_table = edu_ids,      /* which devices I support */
+	.probe    = edu_probe,    /* which function to call  */
+	.remove   = edu_remove,
+};
+```
+
+Before this, the PCI core knows the device but not the function `edu_probe`. So the IDs are compared two times:
+
+- Step 6, with the string: which **file** must be loaded?
+- Step 9, with the ID table: which **device** belongs to this driver?
+
+With `insmod edu.ko` by hand, steps 4 to 7 are not needed, but steps 8 to 10 are the same. udev only does the work of typing `insmod`.
 
 You can compare both sides in the guest:
 
