@@ -12,7 +12,7 @@ In the beginning the names were confusing for me. These are the ones I needed fi
 | Recipe (`.bb`) | how to build one software | `busybox_1.37.0.bb` |
 | Class (`.bbclass`) | steps that many recipes share | `module.bbclass` |
 | Package | the result of a recipe | `busybox-...rpm` |
-| Image | root filesystem made from many packages | `core-image-minimal` |
+| Image | the root filesystem, made from many packages. The kernel is a separate file | `core-image-minimal` |
 | Layer | folder with recipes, classes and config | `meta-poky`, `meta-qasim` |
 
 ---
@@ -37,6 +37,25 @@ In the beginning the names were confusing for me. These are the ones I needed fi
 | **Image** | Which packages are installed? | `qasim-image` |
 
 They are separate, so I can change the board without touching my recipes.
+
+### image and Image
+
+This confused me, because the same word is used for two things:
+
+| Name | What it is | Made by |
+|---|---|---|
+| image, for example `qasim-image` | the **root filesystem** | the image recipe |
+| `Image` (the file) | the ARM64 **kernel** | the recipe `linux-yocto` |
+
+An image recipe does not make a package. It takes the finished packages and puts them into a root filesystem. The image needs the kernel to boot, so BitBake builds both and puts them into the same folder:
+
+```bash
+tmp/deploy/images/qemuarm64/
+  Image                                    # kernel
+  qasim-image-qemuarm64.rootfs.ext4.zst    # root filesystem
+```
+
+`runqemu` takes both files from there. There is no dtb file, because QEMU makes the device tree itself. On a real board the dtb and the bootloader are also needed, and `wic` can put everything into one file for the SD card.
 
 ---
 
