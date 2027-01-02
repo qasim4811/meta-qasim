@@ -37,7 +37,10 @@ LAYERSERIES_COMPAT_meta-qasim = "wrynose"
 | `LAYERDIR` | the path of this layer, BitBake fills it in |
 | `BBFILES` | where the recipes are. Exactly two folders, then the file |
 | `BBFILE_PRIORITY` | 6 is higher than 5 of the other layers |
+| `LAYERDEPENDS` | this layer needs the layer `core`, this is OpenEmbedded-Core |
 | `LAYERSERIES_COMPAT` | works with Yocto 6.0 (wrynose) |
+
+`core` is the name of OpenEmbedded-Core, the folder is `openembedded-core/meta`. The name comes from `BBFILE_COLLECTIONS` in its own `layer.conf`, it is not the folder name. My recipes need it, for example for `inherit module`, `inherit core-image` and `packagegroup-core-boot`. The line is only a check: if the layer is missing, BitBake stops with an error. It does not add the layer.
 
 The folder depth is important:
 
