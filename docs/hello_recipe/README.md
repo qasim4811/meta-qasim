@@ -42,6 +42,42 @@ do_install() {
 
 The name comes from the file name: `hello_1.0.bb` gives `PN = hello` and `PV = 1.0`.
 
+### The complete paths
+
+Every recipe has its own work folder. For `hello` it is:
+
+```bash
+~/yocto/bitbake-builds/poky-wrynose/build/tmp/work/cortexa57-poky-linux/hello/1.0/
+```
+
+This path is `WORKDIR`. `UNPACKDIR` and `D` are two folders inside it:
+
+| In the recipe | Path inside `WORKDIR` | What is there |
+|---|---|---|
+| `${UNPACKDIR}` | `sources/` | `hello.c`, and after `do_compile` also the program `hello` |
+| `${D}` | `image/` | the finished files, sorted like on the target |
+| `${bindir}` | `/usr/bin` | only a name for this path |
+| `${D}${bindir}` | `image/usr/bin/` | the program `hello`, copied by `do_install` |
+
+So this line in the recipe:
+
+```bash
+install -m 0755 hello ${D}${bindir}
+```
+does this:
+
+```bash
+sources/hello   ->   image/usr/bin/hello
+```
+On the target the part `image` is gone and the file is `/usr/bin/hello`.
+
+`UNPACKDIR`, `D` and `bindir` are defined by OpenEmbedded-Core, I only use them. To see the real path:
+
+```bash
+bitbake-getvar -r hello UNPACKDIR
+bitbake-getvar -r hello D
+```
+
 ---
 
 ## STEP 3: Build and check
